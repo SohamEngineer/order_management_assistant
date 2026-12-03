@@ -32,9 +32,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title=settings.app_name,
         version="0.1.0",
         lifespan=lifespan,
-        docs_url="/docs" if settings.show_docs else None,
+        docs_url=None,
         redoc_url=None,
-        openapi_url="/openapi.json" if settings.show_docs else None,
+        openapi_url=None,
     )
     register_exception_handlers(app)
 

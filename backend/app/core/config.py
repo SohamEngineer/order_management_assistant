@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     app_name: str = "Order Management Assistant API"
     environment: Literal["local", "test", "staging", "production"] = "local"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    database_url: str = f"sqlite+aiosqlite:///{(BACKEND_DIR / 'app.db').as_posix()}"
+    database_url: str = "mysql+asyncmy://order_app:order_app@127.0.0.1:3306/order_management"
     # NoDecode: accept a comma separated string instead of requiring JSON.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     # Unset means "enabled everywhere except production".
@@ -28,11 +28,11 @@ class Settings(BaseSettings):
 
     @field_validator("database_url")
     @classmethod
-    def use_async_postgres_driver(cls, value: str) -> str:
-        """Hosting providers hand out `postgres://` URLs; SQLAlchemy needs the async driver."""
-        for prefix in ("postgres://", "postgresql://"):
+    def use_async_mariadb_driver(cls, value: str) -> str:
+        """Normalize plain MariaDB/MySQL URLs to SQLAlchemy's async driver."""
+        for prefix in ("mariadb://", "mysql://"):
             if value.startswith(prefix):
-                return "postgresql+asyncpg://" + value.removeprefix(prefix)
+                return "mysql+asyncmy://" + value.removeprefix(prefix)
         return value
 
     @field_validator("cors_origins", mode="before")
@@ -45,8 +45,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def reject_unsafe_production_config(self) -> Self:
         if self.environment == "production":
-            if self.database_url.startswith("sqlite"):
-                raise ValueError("DATABASE_URL must not point to SQLite in production")
+            if not self.database_url.startswith(("mysql+asyncmy://", "mariadb+asyncmy://")):
+                raise ValueError("DATABASE_URL must use the MariaDB async driver in production")
             if "*" in self.cors_origins:
                 raise ValueError("CORS_ORIGINS must not contain '*' in production")
         return self

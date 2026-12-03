@@ -49,7 +49,7 @@ def run_with_connection(connection: Connection) -> None:
         connection=connection,
         target_metadata=target_metadata,
         render_item=render_item,
-        # Lets SQLite apply ALTER TABLE migrations.
+        # Keep migrations compatible with the configured database backend.
         render_as_batch=True,
     )
     with context.begin_transaction():
