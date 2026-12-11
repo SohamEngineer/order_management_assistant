@@ -10,13 +10,20 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = 'a781f6871e2f'
-down_revision: str | Sequence[str] | None = '0001'
+revision: str = "a781f6871e2f"
+down_revision: str | Sequence[str] | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    # MariaDB refreshes updated_at on every UPDATE. SQLite (used by the tests) has no
+    # ON UPDATE clause, so it only gets the insert default. MariaDB DDL is unchanged.
+    is_mariadb = op.get_context().dialect.name in ("mysql", "mariadb")
+    updated_at_default = (
+        "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" if is_mariadb else "CURRENT_TIMESTAMP"
+    )
+
     op.create_table(
         "users",
         sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
@@ -41,7 +48,7 @@ def upgrade() -> None:
             "updated_at",
             sa.DateTime(),
             nullable=False,
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            server_default=sa.text(updated_at_default),
         ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("email"),

@@ -32,9 +32,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title=settings.app_name,
         version="0.1.0",
         lifespan=lifespan,
-        docs_url=None,
+        # Interactive docs at /docs locally; DOCS_ENABLED overrides, production defaults to off.
+        docs_url="/docs" if settings.show_docs else None,
         redoc_url=None,
-        openapi_url=None,
+        openapi_url="/openapi.json" if settings.show_docs else None,
     )
     register_exception_handlers(app)
 

@@ -64,9 +64,10 @@ def test_cors_rejects_unknown_origin(client: TestClient) -> None:
     assert "access-control-allow-origin" not in response.headers
 
 
-def test_postgres_urls_use_the_async_driver() -> None:
-    settings = Settings(database_url="postgres://u:p@db:5432/app")
-    assert settings.database_url == "postgresql+asyncpg://u:p@db:5432/app"
+def test_mariadb_urls_use_the_async_driver() -> None:
+    for url in ("mariadb://u:p@db:3306/app", "mysql://u:p@db:3306/app"):
+        settings = Settings(database_url=url)
+        assert settings.database_url == "mysql+asyncmy://u:p@db:3306/app"
 
 
 def test_cors_origins_accept_a_comma_separated_string(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -74,13 +75,18 @@ def test_cors_origins_accept_a_comma_separated_string(monkeypatch: pytest.Monkey
     assert Settings().cors_origins == ["http://a.test", "http://b.test"]
 
 
-def test_production_refuses_sqlite() -> None:
-    with pytest.raises(ValidationError, match="SQLite"):
+def test_production_requires_mariadb() -> None:
+    with pytest.raises(ValidationError, match="MariaDB async driver"):
         Settings(environment="production", database_url="sqlite+aiosqlite:///x.db")
 
 
+def test_docs_are_on_locally(client: TestClient) -> None:
+    assert client.get("/docs").status_code == 200
+    assert client.get("/openapi.json").status_code == 200
+
+
 def test_docs_are_off_in_production() -> None:
-    settings = Settings(environment="production", database_url="postgresql://u:p@db/app")
+    settings = Settings(environment="production", database_url="mariadb://u:p@db/app")
     with TestClient(create_app(settings)) as client:
         assert client.get("/docs").status_code == 404
         assert client.get("/openapi.json").status_code == 404

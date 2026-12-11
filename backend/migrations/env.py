@@ -11,7 +11,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.db.base import Base, UTCDateTime
-from app.models import order  # noqa: F401 - registers the tables on Base.metadata
+from app.models import order, user  # noqa: F401 - registers the tables on Base.metadata
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):

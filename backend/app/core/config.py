@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     app_name: str = "Order Management Assistant API"
     environment: Literal["local", "test", "staging", "production"] = "local"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
-    database_url: str = "mysql+asyncmy://order_app:order_app@127.0.0.1:3306/order_management"
+    database_url: str = "mysql+asyncmy://restaurant_app:change-me@127.0.0.1:3307/restaurant_db"
     # NoDecode: accept a comma separated string instead of requiring JSON.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     # Unset means "enabled everywhere except production".
