@@ -16,8 +16,6 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
-  // There is no home page yet, so the root goes to sign in.
-  redirects: async () => [{ source: "/", destination: "/login", permanent: false }],
   turbopack: {
     rules: {
       "*.css": {
