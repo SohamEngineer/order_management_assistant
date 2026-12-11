@@ -58,10 +58,21 @@ curl http://127.0.0.1:8000/health/ready
 
 ## Environment
 
-Backend configuration is loaded from `backend/.env`. The current local database configuration uses MariaDB:
+Create your local configuration files from the committed examples:
+
+```cmd
+copy backend\.env.example backend\.env
+copy frontend\.env.example frontend\.env.local
+```
+
+Backend configuration is loaded from `backend/.env`. The local database is the MariaDB container from `docker-compose.yml`, published on host port **3307**:
 
 ```env
-DATABASE_URL=mariadb://restaurant_app:mariadb1234@127.0.0.1:3306/restaurant_db
+DATABASE_URL=mariadb://restaurant_app:mariadb1234@127.0.0.1:3307/restaurant_db
 ```
+
+Port 3307 is used because this machine also runs a Windows service called `MariaDB` on port 3306. That database is **not** used by the project. To use another port, set `MARIADB_HOST_PORT` before running `docker compose` and change `DATABASE_URL` to match.
+
+The frontend reads `NEXT_PUBLIC_API_BASE_URL` from `frontend/.env.local` (default `http://localhost:8000`). The home page at `http://localhost:3000` shows whether it can reach the backend and the database.
 
 Use a different password and secret configuration outside local development.

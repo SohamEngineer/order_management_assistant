@@ -7,7 +7,7 @@ The backend uses MariaDB through SQLAlchemy's asynchronous `asyncmy` driver.
 Example connection string:
 
 ```env
-DATABASE_URL=mariadb://restaurant_app:mariadb1234@127.0.0.1:3306/restaurant_db
+DATABASE_URL=mariadb://restaurant_app:mariadb1234@127.0.0.1:3307/restaurant_db
 ```
 
 The application normalizes `mariadb://` and `mysql://` URLs to the async SQLAlchemy driver.
