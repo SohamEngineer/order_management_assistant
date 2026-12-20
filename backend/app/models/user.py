@@ -1,41 +1,34 @@
-"""User model.
-
-Mirrors migration a781f6871e2f (create users table) so that `alembic check` sees no
-difference. Change the table through a new migration, then update this model to match.
-"""
+from __future__ import annotations
 
 from datetime import datetime
-from enum import StrEnum
+from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DateTime, Enum, String, func, true
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, String, true
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base
+from app.db.base import Base, BigIntId, TimestampMixin, UTCDateTime, sql_in
+from app.models.enums import UserRole
+
+if TYPE_CHECKING:
+    from app.models.cart import Cart
+    from app.models.order import Order
 
 
-class UserRole(StrEnum):
-    CUSTOMER = "CUSTOMER"
-    ADMIN = "ADMIN"
-
-
-class User(Base):
+class User(TimestampMixin, Base):
     __tablename__ = "users"
+    __table_args__ = (CheckConstraint(sql_in("role", UserRole), name="role"),)
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(100))
+    id: Mapped[int] = mapped_column(BigIntId, primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True)
-    phone: Mapped[str | None] = mapped_column(String(15), unique=True)
+    phone: Mapped[str | None] = mapped_column(String(20))
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[UserRole] = mapped_column(
-        Enum(
-            UserRole,
-            name="user_role",
-            values_callable=lambda enum: [member.value for member in enum],
-        ),
-        default=UserRole.CUSTOMER,
-        server_default=UserRole.CUSTOMER.value,
+    role: Mapped[str] = mapped_column(String(20), server_default=UserRole.CUSTOMER.value)
+    is_active: Mapped[bool] = mapped_column(server_default=true())
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+    cart: Mapped[Cart | None] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True
     )
-    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
-    # The database fills both timestamps (MariaDB also refreshes updated_at on UPDATE).
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
-    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
+    # "all" stops the ORM from blanking orders.user_id; the database blocks the delete.
+    orders: Mapped[list[Order]] = relationship(back_populates="user", passive_deletes="all")
