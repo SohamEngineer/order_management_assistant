@@ -7,7 +7,6 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import Database
-from app.services.order import OrderService
 
 
 def get_database(request: Request) -> Database:
@@ -24,10 +23,3 @@ async def get_session(database: DatabaseDep) -> AsyncIterator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
-
-
-def get_order_service(session: SessionDep) -> OrderService:
-    return OrderService(session)
-
-
-OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
