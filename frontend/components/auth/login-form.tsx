@@ -1,44 +1,32 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 
 import { Checkbox, InputField, PasswordField } from "@/components/ui/fields";
 import { FormAlert } from "@/components/ui/form-alert";
 import { MailIcon } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useAuth } from "@/context/auth-context";
+import { safeNextPath } from "@/lib/next-path";
 import { loginSchema } from "@/lib/schemas";
 import { useForm } from "@/lib/use-form";
-import { isDemoMode, login } from "@/services/auth";
-
-import { SuccessPanel } from "./success-panel";
 
 export function LoginForm() {
-  const [done, setDone] = useState(false);
-  useLayoutEffect(() => () => setDone(false), []);
+  const { login } = useAuth();
+  const router = useRouter();
 
   const form = useForm({
     initialValues: { email: "", password: "", remember: true },
     schema: loginSchema,
     onSubmit: async (credentials, { reset }) => {
-      await login(credentials);
+      const user = await login(credentials);
       reset();
-      setDone(true);
+      const next = new URLSearchParams(window.location.search).get("next");
+      const home = user.role === "ADMIN" ? "/admin" : "/profile";
+      router.replace(safeNextPath(next, home) as Route);
     },
   });
-
-  if (done) {
-    return (
-      <SuccessPanel
-        title="Your details look good"
-        actionLabel="Back to sign in"
-        onAction={() => setDone(false)}
-      >
-        {isDemoMode
-          ? "No backend is connected yet, so you are not signed in. Nothing was sent or saved."
-          : "You are signed in."}
-      </SuccessPanel>
-    );
-  }
 
   return (
     <form {...form.formProps} className="flex flex-col gap-4">

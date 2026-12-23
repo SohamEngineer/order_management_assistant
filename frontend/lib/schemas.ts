@@ -56,3 +56,21 @@ export function passwordScore(password: string) {
   ].filter(Boolean).length;
   return 1 + points;
 }
+
+export const profileSchema = z.object({
+  full_name: z
+    .string()
+    .trim()
+    .min(2, "Enter your full name.")
+    .max(100, "Use at most 100 characters."),
+  phone: z
+    .string()
+    .trim()
+    .max(20, "Use at most 20 characters.")
+    .regex(/^(\+?[0-9 -]*[0-9][0-9 -]*)?$/, "Use digits, spaces, hyphens and an optional +."),
+});
+
+export const passwordChangeSchema = z.object({
+  current_password: z.string().min(1, "Enter your current password."),
+  new_password: newPasswordSchema,
+});
