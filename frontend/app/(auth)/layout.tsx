@@ -2,7 +2,6 @@ import { AuthTabs } from "@/components/auth/auth-tabs";
 import { Logo } from "@/components/auth/logo";
 import { Showcase } from "@/components/auth/showcase";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { isDemoMode } from "@/services/auth";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,11 +24,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="rounded-3xl border border-border bg-surface/85 p-5 shadow-2xl shadow-indigo-950/10 backdrop-blur-xl sm:p-8 dark:shadow-black/40">
             {children}
           </div>
-          {isDemoMode && (
-            <p className="text-center text-xs text-muted">
-              Design preview: no backend is connected, so nothing you type is sent or saved.
-            </p>
-          )}
         </div>
       </main>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { Checkbox, InputField, PasswordField } from "@/components/ui/fields";
@@ -9,7 +10,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { cn } from "@/lib/cn";
 import { signupDetailsSchema, signupSchema } from "@/lib/schemas";
 import { useForm } from "@/lib/use-form";
-import { AuthError, isDemoMode, signup } from "@/services/auth";
+import { AuthError, signup } from "@/services/auth";
 
 import { PasswordMeter } from "./password-meter";
 import { SuccessPanel } from "./success-panel";
@@ -44,6 +45,7 @@ function Stepper({ current }: { current: number }) {
 }
 
 export function SignupForm() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [createdFor, setCreatedFor] = useState<string>();
   const formElement = useRef<HTMLFormElement>(null);
@@ -109,12 +111,10 @@ export function SignupForm() {
     return (
       <SuccessPanel
         title={`Nice to meet you, ${createdFor.split(" ")[0]}`}
-        actionLabel="Start again"
-        onAction={() => setCreatedFor(undefined)}
+        actionLabel="Sign in"
+        onAction={() => router.push("/login")}
       >
-        {isDemoMode
-          ? "No backend is connected yet, so no account was created. Nothing was sent or saved."
-          : "Your account is ready."}
+        Your account is ready.
       </SuccessPanel>
     );
   }

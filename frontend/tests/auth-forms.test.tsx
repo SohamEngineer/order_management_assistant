@@ -6,9 +6,14 @@ import { LoginForm } from "@/components/auth/login-form";
 import { SignupForm } from "@/components/auth/signup-form";
 import * as auth from "@/services/auth";
 
+const mocks = vi.hoisted(() => ({ login: vi.fn(), replace: vi.fn(), push: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace, push: mocks.push }),
+}));
+vi.mock("@/context/auth-context", () => ({ useAuth: () => ({ login: mocks.login }) }));
 vi.mock("@/services/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof auth>()),
-  login: vi.fn(),
   signup: vi.fn(),
 }));
 
@@ -17,7 +22,8 @@ const type = (label: string, value: string) =>
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {
-  vi.mocked(auth.login).mockReset().mockResolvedValue();
+  mocks.login.mockReset().mockResolvedValue({ role: "CUSTOMER" });
+  mocks.replace.mockReset();
   vi.mocked(auth.signup).mockReset().mockResolvedValue();
 });
 afterEach(cleanup);
@@ -30,7 +36,7 @@ describe("LoginForm", () => {
     expect(screen.getByText("Enter your email address.")).toBeDefined();
     expect(screen.getByText("Enter your password.")).toBeDefined();
     expect(document.activeElement).toBe(screen.getByLabelText("Email address"));
-    expect(auth.login).not.toHaveBeenCalled();
+    expect(mocks.login).not.toHaveBeenCalled();
   });
 
   it("submits valid details once", async () => {
@@ -39,8 +45,8 @@ describe("LoginForm", () => {
     type("Password", "sample-pass-1");
     click("Sign in");
 
-    await screen.findByText("Your details look good");
-    expect(auth.login).toHaveBeenCalledExactlyOnceWith({
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/profile"));
+    expect(mocks.login).toHaveBeenCalledExactlyOnceWith({
       email: "asha@example.com",
       password: "sample-pass-1",
       remember: true,
@@ -48,14 +54,14 @@ describe("LoginForm", () => {
   });
 
   it("shows the message from a rejected sign in", async () => {
-    vi.mocked(auth.login).mockRejectedValue(new auth.AuthError("Email or password is incorrect."));
+    mocks.login.mockRejectedValue(new auth.AuthError("Invalid email or password."));
     render(<LoginForm />);
     type("Email address", "asha@example.com");
     type("Password", "wrong-pass-1");
     click("Sign in");
 
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toContain("Email or password is incorrect."),
+      expect(screen.getByRole("alert").textContent).toContain("Invalid email or password."),
     );
   });
 

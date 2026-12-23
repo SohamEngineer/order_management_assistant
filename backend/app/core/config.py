@@ -1,10 +1,11 @@
 """Application settings, loaded from environment variables and `backend/.env`."""
 
+import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -25,6 +26,10 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     # Unset means "enabled everywhere except production".
     docs_enabled: bool | None = None
+    # Signs the login tokens. At least 32 characters. Never commit the real value.
+    jwt_secret_key: SecretStr = SecretStr("")
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
 
     @field_validator("database_url")
     @classmethod
@@ -50,6 +55,21 @@ class Settings(BaseSettings):
             if "*" in self.cors_origins:
                 raise ValueError("CORS_ORIGINS must not contain '*' in production")
         return self
+
+    @model_validator(mode="after")
+    def require_strong_jwt_secret(self) -> Self:
+        secret = self.jwt_secret_key.get_secret_value()
+        if not secret and self.environment in ("local", "test"):
+            # A random key for development: everyone is signed out when the server restarts.
+            self.jwt_secret_key = SecretStr(secrets.token_urlsafe(48))
+        elif len(secret) < 32:
+            raise ValueError("JWT_SECRET_KEY must be at least 32 characters long")
+        return self
+
+    @property
+    def cookie_secure(self) -> bool:
+        # Secure cookies need HTTPS, which local development does not have.
+        return self.environment in ("staging", "production")
 
     @property
     def show_docs(self) -> bool:

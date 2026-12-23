@@ -86,7 +86,11 @@ def test_docs_are_on_locally(client: TestClient) -> None:
 
 
 def test_docs_are_off_in_production() -> None:
-    settings = Settings(environment="production", database_url="mariadb://u:p@db/app")
+    settings = Settings(
+        environment="production",
+        database_url="mariadb://u:p@db/app",
+        jwt_secret_key="x" * 32,
+    )
     with TestClient(create_app(settings)) as client:
         assert client.get("/docs").status_code == 404
         assert client.get("/openapi.json").status_code == 404
