@@ -16,6 +16,7 @@ from app.models.enums import UserRole
 from app.repositories.user import UserRepository
 from app.services.auth import AuthService
 from app.services.token import TokenService
+from app.services.menu import MenuService
 
 
 def get_database(request: Request) -> Database:
@@ -98,3 +99,8 @@ async def require_admin(user: CurrentUser) -> User:
     if user.role != UserRole.ADMIN:
         raise ForbiddenError("This action is for administrators only.")
     return user
+
+def get_menu_service(session: SessionDep) -> MenuService:
+    return MenuService(session)
+
+MenuServiceDep = Annotated[MenuService, Depends(get_menu_service)]
