@@ -8,15 +8,22 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.errors import AccountInactiveError, ForbiddenError, UnauthorizedError
+from app.core.errors import (
+    AccountInactiveError,
+    ForbiddenError,
+    ServiceUnavailableError,
+    UnauthorizedError,
+)
 from app.core.security import read_access_token
 from app.db.session import Database
 from app.models import User
 from app.models.enums import UserRole
 from app.repositories.user import UserRepository
 from app.services.auth import AuthService
-from app.services.token import TokenService
+from app.services.image_storage import ImageStorage
 from app.services.menu import MenuService
+from app.services.menu_image import MenuImageService
+from app.services.token import TokenService
 
 
 def get_database(request: Request) -> Database:
@@ -64,6 +71,21 @@ def check_origin(request: Request, settings: SettingsDep) -> None:
         raise ForbiddenError("This origin is not allowed.")
 
 
+def get_image_storage(request: Request) -> ImageStorage:
+    storage: ImageStorage | None = request.app.state.image_storage
+    if storage is None:
+        raise ServiceUnavailableError("Image upload is not set up on this server.")
+    return storage
+
+
+def get_menu_image_service(
+    session: SessionDep, storage: Annotated[ImageStorage, Depends(get_image_storage)]
+) -> MenuImageService:
+    return MenuImageService(session, storage)
+
+
+MenuImageServiceDep = Annotated[MenuImageService, Depends(get_menu_image_service)]
+
 # auto_error=False lets us answer with our own error shape.
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -100,7 +122,9 @@ async def require_admin(user: CurrentUser) -> User:
         raise ForbiddenError("This action is for administrators only.")
     return user
 
+
 def get_menu_service(session: SessionDep) -> MenuService:
     return MenuService(session)
+
 
 MenuServiceDep = Annotated[MenuService, Depends(get_menu_service)]

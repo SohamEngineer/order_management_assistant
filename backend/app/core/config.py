@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = SecretStr("")
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # Cloudflare R2 stores the food images. Leave empty to switch image upload off.
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: SecretStr = SecretStr("")
+    r2_bucket: str = ""
+    r2_public_url: str = ""
 
     @field_validator("database_url")
     @classmethod
@@ -80,6 +86,18 @@ class Settings(BaseSettings):
     @property
     def json_logs(self) -> bool:
         return self.environment in ("staging", "production")
+
+    @property
+    def r2_configured(self) -> bool:
+        return all(
+            (
+                self.r2_account_id,
+                self.r2_access_key_id,
+                self.r2_secret_access_key.get_secret_value(),
+                self.r2_bucket,
+                self.r2_public_url,
+            )
+        )
 
 
 @lru_cache

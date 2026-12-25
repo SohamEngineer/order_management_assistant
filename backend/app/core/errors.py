@@ -37,6 +37,16 @@ class ServiceUnavailableError(AppError):
     code = "service_unavailable"
 
 
+class FileTooLargeError(AppError):
+    status_code = 413
+    code = "file_too_large"
+
+
+class UnsupportedFileTypeError(AppError):
+    status_code = 415
+    code = "unsupported_file_type"
+
+
 class ErrorDetail(BaseModel):
     field: str
     message: str
