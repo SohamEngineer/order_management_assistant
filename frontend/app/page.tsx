@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { AccountNav } from "@/components/account-nav";
 import { Logo } from "@/components/auth/logo";
 import { BackendStatus } from "@/components/backend-status";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 export default function HomePage() {
   return (
@@ -22,6 +25,13 @@ export default function HomePage() {
           <p className="mt-2 text-muted">
             Browse the menu, place pickup or dine-in orders, and track them as they are prepared.
           </p>
+          <Link
+            href="/menu"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg font-bold text-accent"
+          >
+            Browse the menu
+            <ArrowRightIcon />
+          </Link>
         </div>
 
         <BackendStatus />

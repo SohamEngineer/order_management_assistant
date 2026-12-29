@@ -119,3 +119,22 @@ export const SpinnerIcon = ({ className, ...props }: IconProps) => (
     <path d="M12 3a9 9 0 1 0 9 9" strokeWidth={2.4} />
   </Icon>
 );
+
+export const SearchIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </Icon>
+);
+
+export const ChevronDownIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="m6 9.5 6 6 6-6" />
+  </Icon>
+);
+
+export const DishIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M3 17.5h18M4.5 17.5a7.5 7.5 0 0 1 15 0M12 10V7.5M10.5 7.5h3" />
+  </Icon>
+);
