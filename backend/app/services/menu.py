@@ -4,9 +4,10 @@ import math
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import NotFoundError
 from app.repositories.menu import MenuRepository
 from app.schemas.common import Page
-from app.schemas.menu import MenuFilters, MenuItemOut
+from app.schemas.menu import CategoryOut, MenuFilters, MenuItemOut
 
 
 class MenuService:
@@ -22,3 +23,13 @@ class MenuService:
             total=total,
             total_pages=math.ceil(total / filters.page_size),
         )
+
+    async def get_visible(self, item_id: int) -> MenuItemOut:
+        item = await self.menu.get_visible(item_id)
+        if item is None:
+            raise NotFoundError("Menu item not found.", code="menu_item_not_found")
+        return MenuItemOut.model_validate(item)
+
+    async def list_categories(self) -> list[CategoryOut]:
+        rows = await self.menu.list_categories(only_active=True)
+        return [CategoryOut.from_row(category, count) for category, count in rows]

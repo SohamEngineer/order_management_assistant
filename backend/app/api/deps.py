@@ -22,6 +22,7 @@ from app.repositories.user import UserRepository
 from app.services.auth import AuthService
 from app.services.image_storage import ImageStorage
 from app.services.menu import MenuService
+from app.services.menu_admin import MenuAdminService
 from app.services.menu_image import MenuImageService
 from app.services.token import TokenService
 
@@ -128,3 +129,10 @@ def get_menu_service(session: SessionDep) -> MenuService:
 
 
 MenuServiceDep = Annotated[MenuService, Depends(get_menu_service)]
+
+
+def get_menu_admin_service(session: SessionDep) -> MenuAdminService:
+    return MenuAdminService(session)
+
+
+MenuAdminServiceDep = Annotated[MenuAdminService, Depends(get_menu_admin_service)]

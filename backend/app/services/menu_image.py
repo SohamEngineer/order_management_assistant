@@ -18,7 +18,7 @@ class MenuImageService:
     async def replace(self, item_id: int, file: UploadFile) -> MenuItem:
         item = await self.session.get(MenuItem, item_id)
         if item is None:
-            raise NotFoundError("Menu item not found.")
+            raise NotFoundError("Menu item not found.", code="menu_item_not_found")
 
         data = await file.read(MAX_IMAGE_BYTES + 1)
         if len(data) > MAX_IMAGE_BYTES:
