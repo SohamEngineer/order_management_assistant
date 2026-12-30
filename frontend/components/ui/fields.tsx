@@ -11,7 +11,7 @@ import {
 
 import { cn } from "@/lib/cn";
 
-import { AlertIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon } from "./icons";
+import { AlertIcon, CheckIcon, ChevronDownIcon, EyeIcon, EyeOffIcon, LockIcon } from "./icons";
 
 function FieldError({ id, message }: { id: string; message: string }) {
   return (
@@ -22,14 +22,23 @@ function FieldError({ id, message }: { id: string; message: string }) {
   );
 }
 
+/** The look shared by every text-like field. */
+const BOX = cn(
+  "w-full rounded-xl border border-border bg-field text-[0.95rem] transition",
+  "hover:border-accent/40 focus:border-accent focus:ring-4 focus:ring-accent/15 focus-visible:outline-none",
+  "aria-invalid:border-danger aria-invalid:focus:ring-danger/15",
+);
+const FIXED_LABEL =
+  "pointer-events-none absolute top-2 left-3.5 text-xs font-semibold text-muted transition peer-focus:text-accent";
+
 type InputFieldProps = Omit<ComponentProps<"input">, "placeholder" | "id"> & {
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   error?: string;
   trailing?: ReactNode;
 };
 
-/** Input with a leading icon and a label that floats once there is text or focus. */
+/** Input with an optional leading icon and a label that floats once there is text or focus. */
 export function InputField({ label, icon, error, trailing, className, ...props }: InputFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -44,22 +53,25 @@ export function InputField({ label, icon, error, trailing, className, ...props }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            "peer h-14 w-full rounded-xl border border-border bg-field pt-5 pb-1 pl-11 text-[0.95rem] transition",
-            "hover:border-accent/40 focus:border-accent focus:ring-4 focus:ring-accent/15 focus-visible:outline-none",
-            "aria-invalid:border-danger aria-invalid:focus:ring-danger/15",
+            BOX,
+            "peer h-14 pt-5 pb-1",
+            icon ? "pl-11" : "pl-3.5",
             trailing ? "pr-12" : "pr-3",
           )}
         />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted transition peer-focus:text-accent"
-        >
-          {icon}
-        </span>
+        {icon && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted transition peer-focus:text-accent"
+          >
+            {icon}
+          </span>
+        )}
         <label
           htmlFor={id}
           className={cn(
-            "pointer-events-none absolute top-2 left-11 text-xs font-semibold text-muted transition-all",
+            "pointer-events-none absolute top-2 text-xs font-semibold text-muted transition-all",
+            icon ? "left-11" : "left-3.5",
             "peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-sm peer-placeholder-shown:font-medium",
             "peer-focus:top-2 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-accent",
           )}
@@ -140,6 +152,63 @@ export function Checkbox({ label, error, ...props }: CheckboxProps) {
         <span className="text-muted">{label}</span>
       </label>
       {error && <FieldError id={id} message={error} />}
+    </div>
+  );
+}
+
+type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & { label: string; error?: string };
+
+export function SelectField({ label, error, className, children, ...props }: SelectFieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  return (
+    <div className={className}>
+      <div className="relative">
+        <select
+          {...props}
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={cn(BOX, "peer h-14 cursor-pointer appearance-none pt-5 pr-10 pb-1 pl-3.5")}
+        >
+          {children}
+        </select>
+        <label htmlFor={id} className={FIXED_LABEL}>
+          {label}
+        </label>
+        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted" />
+      </div>
+      {error && <FieldError id={errorId} message={error} />}
+    </div>
+  );
+}
+
+type TextAreaFieldProps = Omit<ComponentProps<"textarea">, "id" | "placeholder"> & {
+  label: string;
+  error?: string;
+};
+
+export function TextAreaField({ label, error, className, ...props }: TextAreaFieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  return (
+    <div className={className}>
+      <div className="relative">
+        <textarea
+          rows={3}
+          {...props}
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={cn(BOX, "peer min-h-24 px-3.5 pt-7 pb-2")}
+        />
+        {/* Covers text that scrolls up behind the label. */}
+        <span aria-hidden className="absolute inset-x-px top-px h-6 rounded-t-xl bg-field" />
+        <label htmlFor={id} className={FIXED_LABEL}>
+          {label}
+        </label>
+      </div>
+      {error && <FieldError id={errorId} message={error} />}
     </div>
   );
 }

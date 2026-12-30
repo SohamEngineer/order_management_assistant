@@ -126,6 +126,7 @@ export function useForm<Values extends FormValues, Output>({
     pending,
     field,
     checkbox,
+    setValue,
     check,
     reset,
     // method="post" keeps passwords out of the URL if submitted before the page is ready.

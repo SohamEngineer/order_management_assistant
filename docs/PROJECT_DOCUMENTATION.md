@@ -13,10 +13,10 @@
 | Document name | `PROJECT_DOCUMENTATION.md` |
 | Project name | Restaurant Order Management System with AI Assistant |
 | Project type | Full-stack web application + AI assistant + RAG-based knowledge retrieval system |
-| Document version | 1.0.1 |
+| Document version | 1.0.2 |
 | Document status | Draft, planning baseline |
-| Implementation status | Phase 1 complete (`TESTED`); everything else **PLANNED** |
-| Last updated | 2026-12-05 |
+| Implementation status | See the [Feature Status Tracker](#212-feature-status-tracker) |
+| Last updated | 2026-12-29 |
 | Team size | One developer (learning project) |
 | Intended readers | The developer, mentors, reviewers, and future contributors |
 
@@ -1423,7 +1423,7 @@ The MVP uses a SQL `LIKE '%term%'` search through SQLAlchemy (bound parameters, 
 
 #### Food Images
 
-> **Assumption A-13:** Images are stored on the backend's local storage volume (for example `storage/images/menu/<random-uuid>.webp`) and served by FastAPI as static files. Allowed types: JPEG, PNG, WebP. Maximum size: 2 MB. Cloud object storage is [FUTURE].
+> **Assumption A-13 (changed 2026-12-29):** Images are stored in Cloudflare R2 under a random name (for example `menu/<random-id>.webp`), and `image_url` holds the full public URL. Allowed types: JPEG, PNG, WebP, recognized by content. Maximum size: 2 MB. Upload is off until all `R2_` settings are filled in.
 
 ### 6.3 Shopping Cart
 
@@ -5265,11 +5265,11 @@ Each phase ends only when its checklist is complete **and** its tests pass ([Sec
   5. Write CRUD, visibility, and validation tests.
 - **Expected deliverable:** Admins manage the menu; customers browse it with working filters.
 - **Completion checklist:**
-  - [ ] Inactive items and categories are hidden from customers
-  - [ ] Unavailable items are visible but cannot be added
-  - [ ] Unverified dietary data is never shown as fact
-  - [ ] Image uploads are validated and stored with random names
-  - [ ] Category deletion is blocked when items exist
+  - [x] Inactive items and categories are hidden from customers
+  - [ ] Unavailable items are visible but cannot be added (they are visible and marked; blocking them in the cart is part of Phase 5)
+  - [x] Unverified dietary data is never shown as fact
+  - [x] Image uploads are validated and stored with random names
+  - [x] Category deletion is blocked when items exist
 
 ### 15.6 Phase 5 Cart and Checkout
 
@@ -5906,7 +5906,7 @@ Each assumption needs your confirmation. Change the value here first, then in th
 | A-10 | Maximum quantity per cart line is 20 | 6.3 | Phase 5 |
 | A-11 | Access token lifetime 60 minutes; no refresh tokens in the MVP | 6.1 | Phase 3 |
 | A-12 | Knowledge uploads: `.txt` and `.md`, at most 1 MB, UTF-8; PDF is [MVP+] | 8.2, 10.8 | Phase 9 |
-| A-13 | Food images stored on a local volume; JPEG, PNG, WebP; at most 2 MB | 6.2, 7.3 | Phase 4 |
+| A-13 | Food images stored in Cloudflare R2; JPEG, PNG, WebP; at most 2 MB | 6.2, 7.3 | Phase 4 |
 | A-14 | The last 10 messages are used as short-term context | 8.7 | Phase 12 |
 | A-15 | Chat message limit 2,000 characters; rate limits as in Section 13.7 | 8.1, 10.8, 13.7 | Phase 13 |
 | A-16 | Order number format `ORD-YYYYMMDD-XXXXXX` | 6.4 | Phase 5 |
@@ -5978,6 +5978,7 @@ Each assumption needs your confirmation. Change the value here first, then in th
 |---|---|---|---|
 | 1.0.0 | 2026-12-05 | Project developer | Initial planning baseline. All features `PLANNED`. |
 | 1.0.1 | 2026-12-11 | Project developer | Phase 1 complete: version register filled in, D-02, D-03, D-07, D-12 decided, health endpoints and `NEXT_PUBLIC_API_BASE_URL` updated to match the code. |
+| 1.0.2 | 2026-12-29 | Project developer | Phase 4 complete: menu, categories and admin management. A-13 changed from local storage to Cloudflare R2. |
 
 ### 21.2 Feature Status Tracker
 
@@ -5988,7 +5989,7 @@ Update the status as work progresses. Allowed values: `PLANNED`, `IN PROGRESS`, 
 | Project setup | 1 | TESTED | Completed 2026-12-11: backend 22 tests, frontend 32 tests, Docker MariaDB on port 3307 |
 | MariaDB schema and migrations | 2 | PLANNED | |
 | Authentication and roles | 3 | PLANNED | |
-| Menu and categories | 4 | PLANNED | |
+| Menu and categories | 4 | TESTED | Completed 2026-12-29, also tested on MariaDB. Photo upload to Cloudflare R2 is still untested with a real account: the three secret `R2_` values are missing in `backend/.env` |
 | Cart | 5 | PLANNED | |
 | Checkout and simulated payments | 5 | PLANNED | |
 | Customer order management | 6 | PLANNED | |

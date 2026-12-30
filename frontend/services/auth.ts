@@ -47,7 +47,11 @@ export function toAuthError(error: unknown, formFields = FORM_FIELDS): AuthError
   return new AuthError(message, fields);
 }
 
-async function send<T>(request: () => Promise<{ data: T }>, formFields?: Record<string, string>) {
+/** Runs a request. A failure becomes an `AuthError`, which every form can show. */
+export async function send<T>(
+  request: () => Promise<{ data: T }>,
+  formFields?: Record<string, string>,
+) {
   try {
     return (await request()).data;
   } catch (error) {

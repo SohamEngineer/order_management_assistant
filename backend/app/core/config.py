@@ -5,8 +5,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator , Field
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from decimal import Decimal
+
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -30,6 +32,15 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr = SecretStr("")
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # Cloudflare R2 stores the food images. Leave empty to switch image upload off.
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: SecretStr = SecretStr("")
+    r2_bucket: str = ""
+    r2_public_url: str = ""
+        # Prices. 0.05 means 5% tax.
+    tax_rate: Decimal = Field(default=Decimal("0.05"), ge=0, le=1, decimal_places=4)
+    currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
 
     @field_validator("database_url")
     @classmethod
@@ -80,6 +91,18 @@ class Settings(BaseSettings):
     @property
     def json_logs(self) -> bool:
         return self.environment in ("staging", "production")
+
+    @property
+    def r2_configured(self) -> bool:
+        return all(
+            (
+                self.r2_account_id,
+                self.r2_access_key_id,
+                self.r2_secret_access_key.get_secret_value(),
+                self.r2_bucket,
+                self.r2_public_url,
+            )
+        )
 
 
 @lru_cache

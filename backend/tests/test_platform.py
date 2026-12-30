@@ -64,6 +64,12 @@ def test_cors_rejects_unknown_origin(client: TestClient) -> None:
     assert "access-control-allow-origin" not in response.headers
 
 
+@pytest.mark.parametrize("method", ["GET", "POST", "PUT", "PATCH", "DELETE"])
+def test_cors_allows_the_methods_the_frontend_uses(client: TestClient, method: str) -> None:
+    headers = {"Origin": "http://localhost:3000", "Access-Control-Request-Method": method}
+    assert client.options("/api/v1/auth/me", headers=headers).status_code == 200
+
+
 def test_mariadb_urls_use_the_async_driver() -> None:
     for url in ("mariadb://u:p@db:3306/app", "mysql://u:p@db:3306/app"):
         settings = Settings(database_url=url)

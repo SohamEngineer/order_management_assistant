@@ -1,0 +1,3005 @@
+{
+  "info": {
+    "_postman_id": "5b0f6f0e-7f0b-4c55-9f0a-2a6a1f6d4c11",
+    "name": "Restaurant Order Management API",
+    "description": "Every endpoint of the restaurant backend: accounts, menu, categories and administration.\n\n## Start here\n1. Start the backend. It must answer at `base_url`, normally `http://localhost:8000`.\n2. Open this collection's **Variables** tab. For the admin requests, fill in `admin_email` and `admin_password`.\n3. Run **Authentication > Register** once, then **Log in**.\n4. For the admin folders, run **Admin > Log in as admin**.\n\nTokens are saved automatically. They are valid for 15 minutes; after a `401`, log in again.\n\n## Errors\nEvery error has the same shape. `details` lists the wrong fields of a `422`.\n\n```json\n{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"The request is invalid.\",\n    \"details\": [{ \"field\": \"price\", \"message\": \"Input should be greater than 0\" }],\n    \"request_id\": \"8c9a78100d67424695107ae828460aa6\"\n  }\n}\n```\n\nPrices are text such as `\"6.50\"`, so no cent is lost to rounding. Times are in UTC.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "description": "Checks whether the server is running. No login needed.",
+      "item": [
+        {
+          "name": "Is the server running?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health/live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "description": "Answers as long as the application runs. It does not use the database.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/health/live",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "health",
+                    "live"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Is the database reachable?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health/ready",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "description": "Returns `503 service_unavailable` when the database cannot be reached.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/health/ready",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "health",
+                    "ready"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "Accounts and sessions. **Log in first**: the token is saved for the other requests. It is valid for 15 minutes; after that, run *Refresh the token* or log in again.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Creates a **customer** account. Sending any other field, such as `role`, is refused.\n\n| Field | Rule |\n|---|---|\n| `full_name` | Required, 2 to 100 characters |\n| `email` | Required, not used before |\n| `password` | Required, 8 to 128 characters |\n| `phone` | Optional, up to 20 characters |\n\nErrors: `409 email_already_registered`, `422 validation_error`.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"phone\": \"+91 98765 43210\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"phone\": \"+91 98765 43210\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"role\": \"CUSTOMER\",\n  \"is_active\": true,\n  \"created_at\": \"2026-12-29T17:37:29Z\",\n  \"last_login_at\": null\n}"
+            },
+            {
+              "name": "Email already used",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"phone\": \"+91 98765 43210\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"email_already_registered\",\n    \"message\": \"That email is already registered.\",\n    \"details\": [],\n    \"request_id\": \"3c8eb35ab7034ca9bbfb1fd64f199f88\"\n  }\n}"
+            },
+            {
+              "name": "Unknown field",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "register"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"new@example.com\",\n  \"password\": \"sample-pass-1\",\n  \"role\": \"ADMIN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"The request is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"role\",\n        \"message\": \"Extra inputs are not permitted\"\n      }\n    ],\n    \"request_id\": \"d8694c12535543ae863230f5a3e1ce90\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the token, so you never have to copy it.",
+                  "if (pm.response.code === 200) {",
+                  "  const { access_token, user } = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", access_token);",
+                  "  if (user.role === \"ADMIN\") pm.collectionVariables.set(\"admin_token\", access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Returns an access token and sets the `refresh_token` cookie. The token is saved in `access_token` automatically.\n\n`remember` is optional. With `true` the session survives closing the browser.\n\nErrors: `401 invalid_credentials`, `403 account_inactive`.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"remember\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{customer_email}}\",\n  \"password\": \"{{customer_password}}\",\n  \"remember\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIs...\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 900,\n  \"user\": {\n    \"id\": 2,\n    \"full_name\": \"Asha Rao\",\n    \"email\": \"asha@example.com\",\n    \"phone\": \"+91 98765 43210\",\n    \"role\": \"CUSTOMER\",\n    \"is_active\": true,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"last_login_at\": \"2026-12-29T17:37:30.071751Z\"\n  }\n}"
+            },
+            {
+              "name": "Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"asha@example.com\",\n  \"password\": \"wrong-pass\",\n  \"remember\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Invalid email or password.\",\n    \"details\": [],\n    \"request_id\": \"b725622ed0d1499990502d79f535192c\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "The account of the saved token.\n\nError: `401 unauthorized` when the token is missing or expired.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"full_name\": \"Asha Rao\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"role\": \"CUSTOMER\",\n  \"is_active\": true,\n  \"created_at\": \"2026-12-29T17:37:29Z\",\n  \"last_login_at\": \"2026-12-29T17:37:30.071751Z\"\n}"
+            },
+            {
+              "name": "No token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Sign in to continue.\",\n    \"details\": [],\n    \"request_id\": \"97754ac2698147e99f62f6002f434c14\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Send only what you want to change. `\"phone\": null` removes the phone number.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Asha R. Rao\",\n  \"phone\": \"+91 90000 00000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"full_name\": \"Asha R. Rao\",\n  \"phone\": \"+91 90000 00000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 2,\n  \"full_name\": \"Asha R. Rao\",\n  \"email\": \"asha@example.com\",\n  \"phone\": \"+91 90000 00000\",\n  \"role\": \"CUSTOMER\",\n  \"is_active\": true,\n  \"created_at\": \"2026-12-29T17:37:29Z\",\n  \"last_login_at\": \"2026-12-29T17:37:30.071751Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change my password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set(\"customer_password\", pm.variables.get(\"new_password\"));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/change-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "change-password"
+              ]
+            },
+            "description": "Ends all other sessions of this account. When it succeeds, `customer_password` is updated, so *Log in* keeps working.\n\nError: `409 conflict` when the current password is wrong or the new one is the same.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{customer_password}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/change-password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "change-password"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{customer_password}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "Wrong current password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/change-password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "change-password"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"not-my-password\",\n  \"new_password\": \"another-pass-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"conflict\",\n    \"message\": \"The current password is incorrect.\",\n    \"details\": [],\n    \"request_id\": \"dea860b920cf48f898086a91aa381aec\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh the token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the token, so you never have to copy it.",
+                  "if (pm.response.code === 200) {",
+                  "  const { access_token, user } = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", access_token);",
+                  "  if (user.role === \"ADMIN\") pm.collectionVariables.set(\"admin_token\", access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "No body. Uses the `refresh_token` cookie, which Postman keeps after a login, and saves the new access token. Each refresh token works once.\n\nErrors: `401 unauthorized`, `403 forbidden` for a request from another website.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIs...\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 900,\n  \"user\": {\n    \"id\": 2,\n    \"full_name\": \"Asha R. Rao\",\n    \"email\": \"asha@example.com\",\n    \"phone\": \"+91 90000 00000\",\n    \"role\": \"CUSTOMER\",\n    \"is_active\": true,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"last_login_at\": \"2026-12-29T17:37:30.071751Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "No body. Ends the session of the cookie. An access token that was already given out stays valid until it expires.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "logout"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "description": "What customers see. No login needed.",
+      "item": [
+        {
+          "name": "List and search the menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/menu?search=chicken&page=1&page_size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "menu"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "chicken",
+                  "description": "Part of the name, in any case"
+                },
+                {
+                  "key": "category_id",
+                  "value": "2",
+                  "description": "Only this category",
+                  "disabled": true
+                },
+                {
+                  "key": "min_price",
+                  "value": "5",
+                  "description": "Lowest price",
+                  "disabled": true
+                },
+                {
+                  "key": "max_price",
+                  "value": "10.50",
+                  "description": "Highest price",
+                  "disabled": true
+                },
+                {
+                  "key": "vegetarian",
+                  "value": "true",
+                  "description": "Verified vegetarian items only",
+                  "disabled": true
+                },
+                {
+                  "key": "vegan",
+                  "value": "true",
+                  "description": "Verified vegan items only",
+                  "disabled": true
+                },
+                {
+                  "key": "gluten_free",
+                  "value": "true",
+                  "description": "Verified gluten free items only",
+                  "disabled": true
+                },
+                {
+                  "key": "available_only",
+                  "value": "true",
+                  "description": "Leave out items that are unavailable now",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "price_asc",
+                  "description": "name_asc (default), price_asc, price_desc or newest",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number, from 1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20",
+                  "description": "Items per page, 1 to 50"
+                }
+              ]
+            },
+            "description": "Shows active items in active categories. **Tick a parameter to use it.**\n\nErrors: `422 validation_error`, for example when `min_price` is above `max_price`.\n\nDietary details are `null` until an admin has verified them.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/menu?search=chicken&page=1&page_size=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "chicken",
+                      "description": "Part of the name, in any case"
+                    },
+                    {
+                      "key": "category_id",
+                      "value": "2",
+                      "description": "Only this category",
+                      "disabled": true
+                    },
+                    {
+                      "key": "min_price",
+                      "value": "5",
+                      "description": "Lowest price",
+                      "disabled": true
+                    },
+                    {
+                      "key": "max_price",
+                      "value": "10.50",
+                      "description": "Highest price",
+                      "disabled": true
+                    },
+                    {
+                      "key": "vegetarian",
+                      "value": "true",
+                      "description": "Verified vegetarian items only",
+                      "disabled": true
+                    },
+                    {
+                      "key": "vegan",
+                      "value": "true",
+                      "description": "Verified vegan items only",
+                      "disabled": true
+                    },
+                    {
+                      "key": "gluten_free",
+                      "value": "true",
+                      "description": "Verified gluten free items only",
+                      "disabled": true
+                    },
+                    {
+                      "key": "available_only",
+                      "value": "true",
+                      "description": "Leave out items that are unavailable now",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "price_asc",
+                      "description": "name_asc (default), price_asc, price_desc or newest",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Page number, from 1"
+                    },
+                    {
+                      "key": "page_size",
+                      "value": "20",
+                      "description": "Items per page, 1 to 50"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 2,\n      \"name\": \"Chicken Wings\",\n      \"slug\": \"chicken-wings\",\n      \"description\": null,\n      \"price\": \"7.00\",\n      \"image_url\": null,\n      \"category\": {\n        \"id\": 1,\n        \"name\": \"Starters\"\n      },\n      \"is_available\": true,\n      \"spice_level\": null,\n      \"is_vegetarian\": null,\n      \"is_vegan\": null,\n      \"is_gluten_free\": null,\n      \"dietary_info_verified\": false,\n      \"ingredients\": null,\n      \"allergens\": null,\n      \"preparation_time_minutes\": null\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Grilled Chicken\",\n      \"slug\": \"grilled-chicken\",\n      \"description\": null,\n      \"price\": \"12.00\",\n      \"image_url\": null,\n      \"category\": {\n        \"id\": 2,\n        \"name\": \"Mains\"\n      },\n      \"is_available\": true,\n      \"spice_level\": null,\n      \"is_vegetarian\": null,\n      \"is_vegan\": null,\n      \"is_gluten_free\": null,\n      \"dietary_info_verified\": false,\n      \"ingredients\": null,\n      \"allergens\": null,\n      \"preparation_time_minutes\": null\n    }\n  ],\n  \"page\": 1,\n  \"page_size\": 20,\n  \"total\": 2,\n  \"total_pages\": 1\n}"
+            },
+            {
+              "name": "Wrong price range",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/menu?min_price=9&max_price=5",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "min_price",
+                      "value": "9"
+                    },
+                    {
+                      "key": "max_price",
+                      "value": "5"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"The request is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"query\",\n        \"message\": \"Value error, min_price must not be greater than max_price\"\n      }\n    ],\n    \"request_id\": \"330f2bae6b0b4d3c9fe75500ad83cd5e\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one dish",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/menu/{{item_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "menu",
+                "{{item_id}}"
+              ]
+            },
+            "description": "Change `item_id` in the collection variables to see another dish.\n\nError: `404 menu_item_not_found`, also for hidden items.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/menu/{{item_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menu",
+                    "{{item_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Tomato Soup\",\n  \"slug\": \"tomato-soup\",\n  \"description\": null,\n  \"price\": \"4.50\",\n  \"image_url\": null,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Starters\"\n  },\n  \"is_available\": true,\n  \"spice_level\": null,\n  \"is_vegetarian\": null,\n  \"is_vegan\": null,\n  \"is_gluten_free\": null,\n  \"dietary_info_verified\": false,\n  \"ingredients\": null,\n  \"allergens\": null,\n  \"preparation_time_minutes\": null\n}"
+            },
+            {
+              "name": "Not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/menu/999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "menu",
+                    "999"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"menu_item_not_found\",\n    \"message\": \"Menu item not found.\",\n    \"details\": [],\n    \"request_id\": \"1e1751a9b5e04dfcbbdae2083ab57c9a\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List the categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "description": "Active categories in menu order. `item_count` counts active items.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Starters\",\n      \"slug\": \"starters\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 0,\n      \"item_count\": 2\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Mains\",\n      \"slug\": \"mains\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 1,\n      \"item_count\": 2\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Desserts\",\n      \"slug\": \"desserts\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 2,\n      \"item_count\": 1\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Beverages\",\n      \"slug\": \"beverages\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 3,\n      \"item_count\": 1\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "For administrators only. Fill in `admin_email` and `admin_password` in the collection variables, then run **Log in as admin** first.\n\nWithout a token: `401 unauthorized`. As a customer: `403 forbidden`.",
+      "item": [
+        {
+          "name": "Log in as admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the token, so you never have to copy it.",
+                  "if (pm.response.code === 200) {",
+                  "  const { access_token, user } = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", access_token);",
+                  "  if (user.role === \"ADMIN\") pm.collectionVariables.set(\"admin_token\", access_token);",
+                  "}",
+                  "",
+                  "pm.test(\"This account is an administrator\", () => {",
+                  "  pm.expect(pm.response.code, \"Check admin_email and admin_password in the variables\").to.equal(200);",
+                  "  pm.expect(pm.response.json().user.role).to.equal(\"ADMIN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "The same endpoint as *Log in*. The token is saved in `admin_token` for this folder.\n\nNo admin account yet? Run this in the `backend` folder:\n\n```\n.venv\\Scripts\\python.exe -m app.scripts.create_admin\n```",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "login"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\",\n  \"remember\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIs...\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 900,\n  \"user\": {\n    \"id\": 1,\n    \"full_name\": \"Meera Admin\",\n    \"email\": \"admin@example.com\",\n    \"phone\": null,\n    \"role\": \"ADMIN\",\n    \"is_active\": true,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"last_login_at\": \"2026-12-29T17:37:30.629497Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check admin access",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/ping",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "ping"
+              ]
+            },
+            "description": "Proves that the saved token belongs to an admin.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/ping",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "ping"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\"\n}"
+            },
+            {
+              "name": "Customer token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/ping",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "ping"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"forbidden\",\n    \"message\": \"This action is for administrators only.\",\n    \"details\": [],\n    \"request_id\": \"673f97cb81b043398e8e9baf3d1b593a\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin: categories",
+      "description": "Group the dishes. Creating a category saves its id, so the requests below change **that** category and not your existing ones.",
+      "item": [
+        {
+          "name": "List all categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Also shows hidden categories. `item_count` includes hidden items.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Starters\",\n      \"slug\": \"starters\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 0,\n      \"item_count\": 2,\n      \"is_active\": true\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Mains\",\n      \"slug\": \"mains\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 1,\n      \"item_count\": 2,\n      \"is_active\": true\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Desserts\",\n      \"slug\": \"desserts\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 2,\n      \"item_count\": 1,\n      \"is_active\": true\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Beverages\",\n      \"slug\": \"beverages\",\n      \"description\": null,\n      \"image_url\": null,\n      \"display_order\": 3,\n      \"item_count\": 1,\n      \"is_active\": true\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create a category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the id for the requests below.",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"new_category_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "| Field | Rule |\n|---|---|\n| `name` | Required, 2 to 100 characters, unique |\n| `description` | Optional, up to 500 characters |\n| `image_url` | Optional, up to 500 characters |\n| `display_order` | Optional, 0 to 999. Lower numbers come first |\n\nErrors: `409 category_name_exists`, `422 validation_error`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Side Dishes\",\n  \"description\": \"Small extras for your main dish.\",\n  \"display_order\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Side Dishes\",\n  \"description\": \"Small extras for your main dish.\",\n  \"display_order\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"name\": \"Side Dishes\",\n  \"slug\": \"side-dishes\",\n  \"description\": \"Small extras for your main dish.\",\n  \"image_url\": null,\n  \"display_order\": 5,\n  \"item_count\": 0,\n  \"is_active\": true\n}"
+            },
+            {
+              "name": "Name already used",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Side Dishes\",\n  \"description\": \"Small extras for your main dish.\",\n  \"display_order\": 5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"category_name_exists\",\n    \"message\": \"A category with that name already exists.\",\n    \"details\": [],\n    \"request_id\": \"8fe742dc7ab64ac99f8072e5423b40cd\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update a category",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_category_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a category\\\" first, or set new_category_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{new_category_id}}"
+              ]
+            },
+            "description": "Replaces every field, so send all of them. A field you leave out goes back to its default.\n\n| Field | Rule |\n|---|---|\n| `name` | Required, 2 to 100 characters, unique |\n| `description` | Optional, up to 500 characters |\n| `image_url` | Optional, up to 500 characters |\n| `display_order` | Optional, 0 to 999. Lower numbers come first |\n| `is_active` | Optional, default `true` |\n\nErrors: `404 category_not_found`, `409 category_name_exists`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sides\",\n  \"description\": \"Small extras for your main dish.\",\n  \"image_url\": null,\n  \"display_order\": 6,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories",
+                    "{{new_category_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sides\",\n  \"description\": \"Small extras for your main dish.\",\n  \"image_url\": null,\n  \"display_order\": 6,\n  \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"name\": \"Sides\",\n  \"slug\": \"sides\",\n  \"description\": \"Small extras for your main dish.\",\n  \"image_url\": null,\n  \"display_order\": 6,\n  \"item_count\": 0,\n  \"is_active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hide or show a category",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_category_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a category\\\" first, or set new_category_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{new_category_id}}",
+                "status"
+              ]
+            },
+            "description": "Hiding a category also hides all its items from customers. The items themselves do not change.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories",
+                    "{{new_category_id}}",
+                    "status"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"name\": \"Sides\",\n  \"slug\": \"sides\",\n  \"description\": \"Small extras for your main dish.\",\n  \"image_url\": null,\n  \"display_order\": 6,\n  \"item_count\": 0,\n  \"is_active\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete a category",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_category_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a category\\\" first, or set new_category_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"new_category_id\", \"\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{new_category_id}}"
+              ]
+            },
+            "description": "Works only when no item, active or hidden, belongs to it.\n\nErrors: `404 category_not_found`, `409 category_in_use`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories/{{new_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories",
+                    "{{new_category_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            },
+            {
+              "name": "Still has items",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "categories",
+                    "1"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"category_in_use\",\n    \"message\": \"This category still has menu items. Move them first, or hide the category.\",\n    \"details\": [],\n    \"request_id\": \"0264163c57954cf68a0047d8860d3a41\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin: menu items",
+      "description": "Manage the dishes. Creating an item saves its id, so the requests below change **that** item and not your existing ones.",
+      "item": [
+        {
+          "name": "List all items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "chicken",
+                  "description": "Part of the name, in any case",
+                  "disabled": true
+                },
+                {
+                  "key": "category_id",
+                  "value": "2",
+                  "description": "Only this category",
+                  "disabled": true
+                },
+                {
+                  "key": "is_active",
+                  "value": "false",
+                  "description": "true: on the menu, false: hidden",
+                  "disabled": true
+                },
+                {
+                  "key": "is_available",
+                  "value": "false",
+                  "description": "true: available now, false: sold out",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Also shows hidden items and unverified dietary details. **Tick a parameter to use it.**",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "chicken",
+                      "description": "Part of the name, in any case",
+                      "disabled": true
+                    },
+                    {
+                      "key": "category_id",
+                      "value": "2",
+                      "description": "Only this category",
+                      "disabled": true
+                    },
+                    {
+                      "key": "is_active",
+                      "value": "false",
+                      "description": "true: on the menu, false: hidden",
+                      "disabled": true
+                    },
+                    {
+                      "key": "is_available",
+                      "value": "false",
+                      "description": "true: available now, false: sold out",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 2,\n    \"name\": \"Chicken Wings\",\n    \"slug\": \"chicken-wings\",\n    \"description\": null,\n    \"price\": \"7.00\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 1,\n      \"name\": \"Starters\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": false,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Chocolate Brownie\",\n    \"slug\": \"chocolate-brownie\",\n    \"description\": null,\n    \"price\": \"5.00\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 3,\n      \"name\": \"Desserts\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": true,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  },\n  {\n    \"id\": 6,\n    \"name\": \"Fresh Lime Soda\",\n    \"slug\": \"fresh-lime-soda\",\n    \"description\": null,\n    \"price\": \"2.50\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 4,\n      \"name\": \"Beverages\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": true,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Grilled Chicken\",\n    \"slug\": \"grilled-chicken\",\n    \"description\": null,\n    \"price\": \"12.00\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 2,\n      \"name\": \"Mains\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": false,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Margherita Pizza\",\n    \"slug\": \"margherita-pizza\",\n    \"description\": null,\n    \"price\": \"9.50\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 2,\n      \"name\": \"Mains\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": true,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  },\n  {\n    \"id\": 1,\n    \"name\": \"Tomato Soup\",\n    \"slug\": \"tomato-soup\",\n    \"description\": null,\n    \"price\": \"4.50\",\n    \"image_url\": null,\n    \"category\": {\n      \"id\": 1,\n      \"name\": \"Starters\"\n    },\n    \"is_available\": true,\n    \"spice_level\": null,\n    \"is_vegetarian\": true,\n    \"is_vegan\": null,\n    \"is_gluten_free\": null,\n    \"dietary_info_verified\": false,\n    \"ingredients\": null,\n    \"allergens\": null,\n    \"preparation_time_minutes\": null,\n    \"is_active\": true,\n    \"dietary_verified_at\": null,\n    \"created_at\": \"2026-12-29T17:37:29Z\",\n    \"updated_at\": \"2026-12-29T17:37:29Z\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create a menu item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the id for the requests below.",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"new_item_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu"
+              ]
+            },
+            "description": "| Field | Rule |\n|---|---|\n| `name` | Required, 2 to 150 characters, unique |\n| `price` | Required, text such as `\"6.50\"`, from 0.01 to 9999.99, at most 2 decimals |\n| `category_id` | Required, an existing category |\n| `description`, `ingredients` | Optional, up to 2000 characters |\n| `allergens` | Optional, up to 500 characters |\n| `is_available` | Optional, default `true` |\n| `is_vegetarian`, `is_vegan`, `is_gluten_free` | `true`, `false` or `null` (not checked) |\n| `spice_level` | Optional, 0 to 3 |\n| `preparation_time_minutes` | Optional, 1 to 180 |\n| `dietary_info_verified` | Default `false`. `true` needs an answer for `is_vegetarian` |\n\nThe photo is a separate request: *Upload a photo*.\n\nErrors: `404 category_not_found`, `409 menu_item_name_exists`, `422 validation_error`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Veg Burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"6.50\",\n  \"category_id\": 1,\n  \"is_available\": true,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"spice_level\": 1,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"dietary_info_verified\": true,\n  \"preparation_time_minutes\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Veg Burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"6.50\",\n  \"category_id\": 1,\n  \"is_available\": true,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"spice_level\": 1,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"dietary_info_verified\": true,\n  \"preparation_time_minutes\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"name\": \"Veg Burger\",\n  \"slug\": \"veg-burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"6.50\",\n  \"image_url\": null,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Starters\"\n  },\n  \"is_available\": true,\n  \"spice_level\": 1,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"dietary_info_verified\": true,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true,\n  \"dietary_verified_at\": \"2026-12-29T17:37:30.737460Z\",\n  \"created_at\": \"2026-12-29T17:37:30Z\",\n  \"updated_at\": \"2026-12-29T17:37:30Z\"\n}"
+            },
+            {
+              "name": "Name already used",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Veg Burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"6.50\",\n  \"category_id\": 1,\n  \"is_available\": true,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"spice_level\": 1,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"dietary_info_verified\": true,\n  \"preparation_time_minutes\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"menu_item_name_exists\",\n    \"message\": \"A menu item with that name already exists.\",\n    \"details\": [],\n    \"request_id\": \"d15664a250b84acd91a5cea15e780062\"\n  }\n}"
+            },
+            {
+              "name": "Invalid fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"X\",\n  \"price\": \"0\",\n  \"category_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"The request is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"name\",\n        \"message\": \"String should have at least 2 characters\"\n      },\n      {\n        \"field\": \"price\",\n        \"message\": \"Input should be greater than 0\"\n      }\n    ],\n    \"request_id\": \"573c51f7795044dba9cc2d2d855bba5c\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get one item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_item_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a menu item\\\" first, or set new_item_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu",
+                "{{new_item_id}}"
+              ]
+            },
+            "description": "Error: `404 menu_item_not_found`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"name\": \"Veg Burger\",\n  \"slug\": \"veg-burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"6.50\",\n  \"image_url\": null,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Starters\"\n  },\n  \"is_available\": true,\n  \"spice_level\": 1,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"dietary_info_verified\": true,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true,\n  \"dietary_verified_at\": \"2026-12-29T17:37:30.737460Z\",\n  \"created_at\": \"2026-12-29T17:37:30Z\",\n  \"updated_at\": \"2026-12-29T17:37:30Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update a menu item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_item_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a menu item\\\" first, or set new_item_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu",
+                "{{new_item_id}}"
+              ]
+            },
+            "description": "Replaces every field, so send all of them. A field you leave out goes back to its default.\n\n| Field | Rule |\n|---|---|\n| `name` | Required, 2 to 150 characters, unique |\n| `price` | Required, text such as `\"6.50\"`, from 0.01 to 9999.99, at most 2 decimals |\n| `category_id` | Required, an existing category |\n| `description`, `ingredients` | Optional, up to 2000 characters |\n| `allergens` | Optional, up to 500 characters |\n| `is_available` | Optional, default `true` |\n| `is_vegetarian`, `is_vegan`, `is_gluten_free` | `true`, `false` or `null` (not checked) |\n| `spice_level` | Optional, 0 to 3 |\n| `preparation_time_minutes` | Optional, 1 to 180 |\n| `dietary_info_verified` | Default `false`. `true` needs an answer for `is_vegetarian` |\n| `is_active` | Default `true`. `false` hides the item, `true` brings it back |\n\n`dietary_info_verified` must be `true` in **every** update that should stay verified.\n\nErrors: `404 menu_item_not_found`, `404 category_not_found`, `409 menu_item_name_exists`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Veg Burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"7.25\",\n  \"category_id\": 1,\n  \"is_available\": true,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"spice_level\": 1,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"dietary_info_verified\": true,\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Veg Burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"7.25\",\n  \"category_id\": 1,\n  \"is_available\": true,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"spice_level\": 1,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"dietary_info_verified\": true,\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"name\": \"Veg Burger\",\n  \"slug\": \"veg-burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"7.25\",\n  \"image_url\": null,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Starters\"\n  },\n  \"is_available\": true,\n  \"spice_level\": 1,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"dietary_info_verified\": true,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true,\n  \"dietary_verified_at\": \"2026-12-29T17:37:30.737460Z\",\n  \"created_at\": \"2026-12-29T17:37:30Z\",\n  \"updated_at\": \"2026-12-29T17:37:30Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change the availability",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_item_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a menu item\\\" first, or set new_item_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}/availability",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu",
+                "{{new_item_id}}",
+                "availability"
+              ]
+            },
+            "description": "For \"sold out today\". The item stays on the menu, marked as unavailable.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_available\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}/availability",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}",
+                    "availability"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_available\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"name\": \"Veg Burger\",\n  \"slug\": \"veg-burger\",\n  \"description\": \"Crispy vegetable patty, lettuce and house sauce.\",\n  \"price\": \"7.25\",\n  \"image_url\": null,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Starters\"\n  },\n  \"is_available\": false,\n  \"spice_level\": 1,\n  \"is_vegetarian\": true,\n  \"is_vegan\": false,\n  \"is_gluten_free\": false,\n  \"dietary_info_verified\": true,\n  \"ingredients\": \"wheat bun, potato, peas\",\n  \"allergens\": \"wheat\",\n  \"preparation_time_minutes\": 12,\n  \"is_active\": true,\n  \"dietary_verified_at\": \"2026-12-29T17:37:30.737460Z\",\n  \"created_at\": \"2026-12-29T17:37:30Z\",\n  \"updated_at\": \"2026-12-29T17:37:30Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Upload a photo",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_item_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a menu item\\\" first, or set new_item_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}/image",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu",
+                "{{new_item_id}}",
+                "image"
+              ]
+            },
+            "description": "Open **Body**, and choose an image in the `file` row. JPEG, PNG or WebP, at most 2 MB. A new photo replaces the old one.\n\nNeeds the `R2_` settings in `backend/.env`; without them the answer is `503 service_unavailable`.\n\nErrors: `413 file_too_large`, `415 unsupported_file_type`, `422` when no file was chosen.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "JPEG, PNG or WebP, at most 2 MB"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}/image",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}",
+                    "image"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": [],
+                      "description": "JPEG, PNG or WebP, at most 2 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"image_url\": \"https://pub-xxxx.r2.dev/menu/3f9a1c5e7b2d4f60812e9c4a7d5b30c1.png\"\n}"
+            },
+            {
+              "name": "Not an image",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}/image",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}",
+                    "image"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": [],
+                      "description": "JPEG, PNG or WebP, at most 2 MB"
+                    }
+                  ]
+                }
+              },
+              "status": "Unsupported Media Type",
+              "code": 415,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"unsupported_file_type\",\n    \"message\": \"Upload a JPEG, PNG or WebP image.\",\n    \"details\": [],\n    \"request_id\": \"4f3d08d8720e4a69b3d85ccadee7692a\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hide a menu item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"new_item_id\")) {",
+                  "  throw new Error(\"Run \\\"Create a menu item\\\" first, or set new_item_id in the collection variables.\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "menu",
+                "{{new_item_id}}"
+              ]
+            },
+            "description": "Hides the item from customers. It is not deleted, so old orders keep it. Use *Update a menu item* with `\"is_active\": true` to bring it back.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/admin/menu/{{new_item_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "menu",
+                    "{{new_item_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Address of the backend"
+    },
+    {
+      "key": "customer_email",
+      "value": "asha@example.com",
+      "type": "string",
+      "description": "Used by Register and Log in"
+    },
+    {
+      "key": "customer_password",
+      "value": "sample-pass-1",
+      "type": "string",
+      "description": "Test password. Use your own for a real account"
+    },
+    {
+      "key": "new_password",
+      "value": "sample-pass-2",
+      "type": "string",
+      "description": "Used by Change my password"
+    },
+    {
+      "key": "admin_email",
+      "value": "",
+      "type": "string",
+      "description": "Fill in your admin email"
+    },
+    {
+      "key": "admin_password",
+      "value": "",
+      "type": "string",
+      "description": "Fill in your admin password"
+    },
+    {
+      "key": "item_id",
+      "value": "1",
+      "type": "string",
+      "description": "The dish shown by Get one dish"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Set by Log in"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string",
+      "description": "Set by Log in as admin"
+    },
+    {
+      "key": "new_item_id",
+      "value": "",
+      "type": "string",
+      "description": "Set by Create a menu item"
+    },
+    {
+      "key": "new_category_id",
+      "value": "",
+      "type": "string",
+      "description": "Set by Create a category"
+    }
+  ]
+}

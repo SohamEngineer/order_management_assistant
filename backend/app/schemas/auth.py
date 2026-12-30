@@ -13,25 +13,14 @@ from pydantic import (
     StringConstraints,
 )
 
-
-def _blank_to_none(value: object) -> object:
-    if isinstance(value, str):
-        return value.strip() or None
-    return value
-
+from app.schemas.common import StrictRequest, blank_to_none
 
 Email = Annotated[EmailStr, Field(max_length=255), AfterValidator(str.lower)]
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 Phone = Annotated[str, StringConstraints(max_length=20, pattern=r"^\+?[0-9 -]*[0-9][0-9 -]*$")]
-OptionalPhone = Annotated[Phone | None, BeforeValidator(_blank_to_none)]
+OptionalPhone = Annotated[Phone | None, BeforeValidator(blank_to_none)]
 NewPassword = Annotated[str, StringConstraints(min_length=8, max_length=128)]
 GivenPassword = Annotated[str, StringConstraints(min_length=1, max_length=128)]
-
-
-class StrictRequest(BaseModel):
-    """Unknown fields, such as `role`, are rejected."""
-
-    model_config = ConfigDict(extra="forbid")
 
 
 class RegisterRequest(StrictRequest):

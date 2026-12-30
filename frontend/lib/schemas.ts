@@ -74,3 +74,84 @@ export const passwordChangeSchema = z.object({
   current_password: z.string().min(1, "Enter your current password."),
   new_password: newPasswordSchema,
 });
+
+/** Empty text is sent as null. */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use at most ${max} characters.`)
+    .transform((value) => value || null);
+
+const wholeNumber = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => /^\d{1,4}$/.test(value) && Number(value) >= min && Number(value) <= max,
+      `Enter a whole number from ${min} to ${max}.`,
+    )
+    .transform(Number);
+
+const empty = z.literal("").transform(() => null);
+
+/** "" means nobody has checked yet, which is different from "no". */
+const yesNoUnknown = z
+  .enum(["", "yes", "no"])
+  .transform((value) => (value === "" ? null : value === "yes"));
+
+export const menuItemSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Enter a name with at least 2 characters.")
+      .max(150, "Use at most 150 characters."),
+    description: optionalText(2000),
+    price: z
+      .string()
+      .trim()
+      .regex(/^\d{1,4}(\.\d{1,2})?$/, "Enter a price such as 8.50, up to 9999.99.")
+      .refine((value) => Number(value) > 0, "The price must be more than 0."),
+    category_id: z.string().min(1, "Choose a category.").transform(Number),
+    is_available: z.boolean(),
+    is_active: z.boolean(),
+    is_vegetarian: yesNoUnknown,
+    is_vegan: yesNoUnknown,
+    is_gluten_free: yesNoUnknown,
+    spice_level: z.union([empty, wholeNumber(0, 3)]),
+    ingredients: optionalText(2000),
+    allergens: optionalText(500),
+    dietary_info_verified: z.boolean(),
+    preparation_time_minutes: z.union([empty, wholeNumber(1, 180)], {
+      error: "Enter a whole number from 1 to 180, or leave it empty.",
+    }),
+  })
+  .refine((item) => !item.dietary_info_verified || item.is_vegetarian !== null, {
+    message: "Choose yes or no before you mark the details as verified.",
+    path: ["is_vegetarian"],
+  });
+
+export type MenuItemInput = z.output<typeof menuItemSchema>;
+
+export const categorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter a name with at least 2 characters.")
+    .max(100, "Use at most 100 characters."),
+  description: optionalText(500),
+  display_order: wholeNumber(0, 999),
+});
+
+export type CategoryInput = z.output<typeof categorySchema>;
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const IMAGE_ACCEPT = IMAGE_TYPES.join(",");
+
+/** The reason a file is refused, or undefined when it is fine. */
+export function imageProblem(file: { type: string; size: number }) {
+  if (!IMAGE_TYPES.includes(file.type)) return "Choose a JPEG, PNG or WebP image.";
+  if (file.size > 2 * 1024 * 1024) return "The image must be 2 MB or smaller.";
+  return undefined;
+}
