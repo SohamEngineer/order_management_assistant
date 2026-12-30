@@ -25,6 +25,7 @@ from app.services.menu import MenuService
 from app.services.menu_admin import MenuAdminService
 from app.services.menu_image import MenuImageService
 from app.services.token import TokenService
+from app.services.cart import CartService
 
 
 def get_database(request: Request) -> Database:
@@ -136,3 +137,13 @@ def get_menu_admin_service(session: SessionDep) -> MenuAdminService:
 
 
 MenuAdminServiceDep = Annotated[MenuAdminService, Depends(get_menu_admin_service)]
+
+# Use this in a route to allow customers only. An admin gets 403.
+CurrentCustomer = Annotated[User, Depends(require_customer)]
+
+
+def get_cart_service(session: SessionDep, settings: SettingsDep) -> CartService:
+    return CartService(session, settings)
+
+
+CartServiceDep = Annotated[CartService, Depends(get_cart_service)]

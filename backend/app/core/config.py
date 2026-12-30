@@ -5,8 +5,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import SecretStr, field_validator, model_validator , Field
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from decimal import Decimal
+
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -36,6 +38,9 @@ class Settings(BaseSettings):
     r2_secret_access_key: SecretStr = SecretStr("")
     r2_bucket: str = ""
     r2_public_url: str = ""
+        # Prices. 0.05 means 5% tax.
+    tax_rate: Decimal = Field(default=Decimal("0.05"), ge=0, le=1, decimal_places=4)
+    currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
 
     @field_validator("database_url")
     @classmethod
